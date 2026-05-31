@@ -4,6 +4,7 @@ import 'package:farmeats/screens/register.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 
 
@@ -19,9 +20,9 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
 
-Widget _defaultScreen = const Scaffold(body: Center(child: CircularProgressIndicator()));
+  bool isCheckingLogin = true;
 
-   @override
+  @override
   void initState() {
     super.initState();
     checkLogin();
@@ -33,18 +34,18 @@ Widget _defaultScreen = const Scaffold(body: Center(child: CircularProgressIndic
 
   bool isLoading = false;
 
-
- Future<void> checkLogin() async {
+  Future<void> checkLogin() async {
     final prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
 
     if (token != null && token.isNotEmpty) {
-      setState(() {
-        _defaultScreen = const HomeScreen();
-      });
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
     } else {
       setState(() {
-        _defaultScreen = const LoginScreen();
+        isCheckingLogin = false;
       });
     }
   }
@@ -143,14 +144,27 @@ Widget _defaultScreen = const Scaffold(body: Center(child: CircularProgressIndic
     }
 
     setState(() => isLoading = false);
+  }
 
-
-
-
-}
+  Future<void> openUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not launch URL')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (isCheckingLogin) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5EDEB),
       body: Center(
@@ -249,10 +263,41 @@ Widget _defaultScreen = const Scaffold(body: Center(child: CircularProgressIndic
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: const [
-                    Icon(Icons.g_mobiledata),
-                    Icon(Icons.apple),
-                    Icon(Icons.facebook),
+                  children:  [
+                   IconButton(
+                      onPressed: () {
+                        // handle Google login
+                        openUrl("https://accounts.google.com/signin");
+                      },
+                      icon: Icon(
+                        Icons.g_mobiledata,
+                        size: 24,
+                        color: const Color(0xFFDB4437),
+                      ),
+                      //Image.asset("assets/google.png", width: 24, height: 24),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        // handle Apple login
+                        openUrl("https://appleid.apple.com/auth/authorize");
+                      },
+                      icon: Icon(
+                        Icons.apple,
+                        size: 24,
+                        color: Colors.black,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        // handle Facebook login
+                        openUrl("https://www.facebook.com/login");
+                      },
+                      icon: Icon(
+                        Icons.facebook,
+                        size: 24,
+                        color: const Color(0xFF1877F2),
+                      ),
+                    ),
                   ],
                 ),
               ],

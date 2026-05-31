@@ -6,6 +6,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+
+
+
+
+
+
 // 🔁 Custom Slide Transition
 Route slidePage(Widget page) {
   return PageRouteBuilder(
@@ -134,11 +142,12 @@ Widget primaryBtn(String text, VoidCallback onTap) {
   );
 }
 
-Widget input(TextEditingController c, String hint) {
+Widget input(TextEditingController c, String hint, [TextInputType? inputType]) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: TextField(
       controller: c,
+      keyboardType: inputType,
       decoration: InputDecoration(
         hintText: hint,
         filled: true,
@@ -156,6 +165,13 @@ Widget stepText(int step) {
   );
 }
 
+Future<void> openUrl(String url) async {
+  final uri = Uri.parse(url);
+  if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+    throw 'Could not launch $url';
+  }
+}
+
 // ================= STEP 1 =================
 class Step1Page extends StatelessWidget {
   const Step1Page({super.key});
@@ -170,22 +186,66 @@ class Step1Page extends StatelessWidget {
     final pass = TextEditingController();
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: AppCard(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           stepText(1),
           const SizedBox(height: 10),
           const Align(alignment: Alignment.centerLeft, child: Text("Welcome!", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
 
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: const [
-            CircleAvatar(child: Icon(Icons.g_mobiledata)),
-            CircleAvatar(child: Icon(Icons.apple)),
-            CircleAvatar(child: Icon(Icons.facebook)),
-          ]),
+           Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children:  [
+
+
+
+
+                   IconButton(
+                      onPressed: () {
+                        // handle Google login
+                        openUrl("https://accounts.google.com/signin");
+                      },
+                      icon: Icon(
+                        Icons.g_mobiledata,
+                        size: 24,
+                        color: const Color(0xFFDB4437),
+                      ),
+                      //Image.asset("assets/google.png", width: 24, height: 24),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        // handle Apple login
+                        openUrl("https://appleid.apple.com/auth/authorize");
+                      },
+                      icon: Icon(
+                        Icons.apple,
+                        size: 24,
+                        color: Colors.black,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        // handle Facebook login
+                        openUrl("https://www.facebook.com/login");
+                      },
+                      icon: Icon(
+                        Icons.facebook,
+                        size: 24,
+                        color: const Color(0xFF1877F2),
+                      ),
+                    ),
+                  
+
+
+
+
+          //   CircleAvatar(child:  Icon(Icons.g_mobiledata)),
+          //   CircleAvatar(child: Icon(Icons.apple)),
+          //   CircleAvatar(child: Icon(Icons.facebook)),
+           ]),
 
           input(name, "Full Name"),
           input(email, "Email Address"),
           input(phone, "Phone Number"),
-          input(pass, "Password"),
+          input(pass, "Password",TextInputType.visiblePassword),
           const SizedBox(height: 10),
           
               primaryBtn("Continue", () {
@@ -244,6 +304,7 @@ class Step2Page extends StatelessWidget {
     final z = TextEditingController();
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: AppCard(
         showBack: true,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -308,6 +369,7 @@ class _Step3PageState extends State<Step3Page> {
     bool hasAnySlot = allHours.values.any((e) => e.isNotEmpty);
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: AppCard(
         showBack: true,
         child: ListView(
@@ -428,6 +490,7 @@ class Step4Page extends StatelessWidget {
     final p = Provider.of<RegisterProvider>(context);
 
     return Scaffold(
+        resizeToAvoidBottomInset: true,
       body: AppCard(
         showBack: true,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
